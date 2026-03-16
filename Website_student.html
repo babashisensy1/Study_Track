@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="fr">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#3b82f6">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./service-worker.js');
+  }
+</script>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1f2d45;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --gold: #f59e0b;
+    --danger: #ef4444;
+    --success: #10b981;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: -200px;
+    left: -200px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; display: flex; min-height: 100vh; }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    width: 260px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+  }
+
+  .logo { padding: 28px 24px; border-bottom: 1px solid var(--border); }
+
+  .logo-mark {
+    font-family: var(--font-head);
+    font-size: 20px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-sub { font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+
+  .nav { flex: 1; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--muted);
+    border: 1px solid transparent;
+    user-select: none;
+  }
+
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active {
+    background: rgba(59,130,246,0.12);
+    color: var(--accent);
+    border-color: rgba(59,130,246,0.25);
+    font-weight: 500;
+  }
+
+  .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+
+  .sidebar-stats {
+    padding: 16px;
+    margin: 12px;
+    background: var(--surface2);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .stat-val {
+    font-family: var(--font-head);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    margin: 4px 0 2px;
+  }
+  .stat-sub { font-size: 12px; color: var(--muted); }
+
+  /* ===== MAIN ===== */
+  .main { margin-left: 260px; flex: 1; display: flex; flex-direction: column; }
+
+  .topbar {
+    padding: 20px 36px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(17,24,39,0.8);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .page-title { font-family: var(--font-head); font-size: 20px; font-weight: 700; }
+  .page-subtitle { font-size: 13px; color: var(--muted); margin-top: 1px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #2563eb; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(59,130,246,0.4); }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+  .btn-danger { background: rgba(239,68,68,0.1); color: var(--danger); border: 1px solid rgba(239,68,68,0.3); }
+  .btn-danger:hover { background: var(--danger); color: white; }
+  .btn-success { background: var(--success); color: white; }
+  .btn-success:hover { background: #059669; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+  .content { padding: 32px 36px; flex: 1; }
+
+  .view { display: none; animation: fadeIn 0.3s ease; }
+  .view.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== DASHBOARD ===== */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .stat-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    transform: translate(20px, -20px);
+    opacity: 0.08;
+  }
+
+  .stat-card.blue::after { background: var(--accent); }
+  .stat-card.cyan::after { background: var(--accent2); }
+  .stat-card.gold::after { background: var(--gold); }
+  .stat-card.green::after { background: var(--success); }
+
+  .stat-card .ico { font-size: 24px; margin-bottom: 12px; }
+  .stat-card .val { font-family: var(--font-head); font-size: 32px; font-weight: 800; line-height: 1; }
+  .stat-card.blue .val { color: var(--accent); }
+  .stat-card.cyan .val { color: var(--accent2); }
+  .stat-card.gold .val { color: var(--gold); }
+  .stat-card.green .val { color: var(--success); }
+  .stat-card .lbl { font-size: 12px; color: var(--muted); margin-top: 6px; text-transform: uppercase; letter-spacing: 1px; }
+
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .section-title { font-family: var(--font-head); font-size: 16px; font-weight: 700; }
+
+  .dashboard-grid { display: grid; grid-template-columns: 1fr 320px; gap: 20px; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+
+  /* ===== TABLE ===== */
+  .search-bar { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; }
+
+  .input-wrap { position: relative; flex: 1; }
+  .input-wrap .ico-left {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 16px;
+  }
+
+  input[type=text], input[type=number], input[type=tel], input[type=date], select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  .input-wrap input { padding-left: 40px; }
+  input:focus, select:focus { border-color: var(--accent); }
+
+  /* ===== DATE DROPDOWNS ===== */
+  .date-group {
+    display: flex;
+    gap: 8px;
+  }
+  .date-group select {
+    flex: 1;
+    padding: 10px 8px;
+    font-size: 13px;
+  }
+  .date-group select:first-child { flex: 0.7; }   /* Jour - plus petit */
+  .date-group select:nth-child(2) { flex: 1.5; }  /* Mois - plus large */
+  .date-group select:last-child { flex: 1; }       /* Année */
+
+  /* ===== PHONE SELECTOR ===== */
+  .phone-wrap { display: flex; gap: 8px; align-items: center; }
+
+  .country-code-select {
+    width: 145px;
+    flex-shrink: 0;
+    padding: 10px 8px !important;
+    font-size: 13px !important;
+    cursor: pointer;
+  }
+
+  .phone-number-input {
+    flex: 1;
+  }
+
+  /* ===== ID PREVIEW ===== */
+  .id-preview {
+    font-size: 12px;
+    color: var(--accent);
+    margin-top: 5px;
+    min-height: 18px;
+    font-family: var(--font-head);
+    font-weight: 600;
+    transition: opacity 0.2s;
+  }
+  .id-preview.error { color: var(--danger); }
+  .id-preview.success { color: var(--success); }
+
+  /* ===== FIELD VALIDATION STATES ===== */
+  .field-error-border { border-color: var(--danger) !important; }
+  .field-ok-border { border-color: var(--success) !important; }
+
+  .field-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  .field-error-msg {
+    font-size: 11px;
+    color: var(--danger);
+    margin-top: 4px;
+    display: none;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead tr { background: var(--surface2); }
+
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 13px 16px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr { transition: background 0.15s; }
+  tbody tr:hover { background: var(--surface2); }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .badge-green { background: rgba(16,185,129,0.12); color: var(--success); }
+  .badge-blue { background: rgba(59,130,246,0.12); color: var(--accent); }
+  .badge-gold { background: rgba(245,158,11,0.12); color: var(--gold); }
+  .badge-red { background: rgba(239,68,68,0.12); color: var(--danger); }
+
+  .avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .student-info { display: flex; align-items: center; gap: 10px; }
+  .student-name { font-weight: 500; font-size: 14px; }
+  .student-id { font-size: 12px; color: var(--muted); }
+  .actions { display: flex; gap: 6px; }
+
+  .empty-state { padding: 60px 20px; text-align: center; color: var(--muted); }
+  .empty-state .ico { font-size: 48px; margin-bottom: 12px; opacity: 0.4; }
+  .empty-state p { font-size: 14px; }
+
+  /* ===== MODAL ===== */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+    animation: fadeIn 0.2s;
+  }
+
+  .overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    width: 560px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+  }
+
+  .modal-title { font-family: var(--font-head); font-size: 20px; font-weight: 700; }
+
+  .modal-close {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .modal-close:hover { color: var(--text); background: var(--border); }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-full { grid-column: 1 / -1; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .form-label .required { color: var(--danger); }
+
+  .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+
+  /* ===== TOAST ===== */
+  .toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .toast {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: slideUp 0.3s ease;
+    max-width: 300px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  .toast.success { border-left: 3px solid var(--success); }
+  .toast.error { border-left: 3px solid var(--danger); }
+  .toast.info { border-left: 3px solid var(--accent); }
+
+  /* ===== BEST STUDENT CARD ===== */
+  .best-card {
+    background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(6,182,212,0.1));
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 14px;
+    padding: 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .best-card::before {
+    content: '🏆';
+    position: absolute;
+    font-size: 80px;
+    opacity: 0.06;
+    top: -10px;
+    right: -10px;
+  }
+
+  .best-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-head);
+    font-size: 22px;
+    font-weight: 800;
+    color: white;
+    margin: 0 auto 12px;
+    box-shadow: 0 0 0 4px rgba(59,130,246,0.2);
+  }
+
+  .best-name { font-family: var(--font-head); font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .best-score {
+    font-family: var(--font-head);
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--gold);
+    line-height: 1;
+    margin: 8px 0;
+  }
+  .best-detail { font-size: 12px; color: var(--muted); }
+
+  .rank-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .rank-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: var(--surface2);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+
+  .rank-item:hover { border-color: var(--accent); }
+
+  .rank-num { font-family: var(--font-head); font-size: 13px; font-weight: 700; color: var(--muted); width: 20px; text-align: center; }
+  .rank-item:first-child .rank-num { color: var(--gold); }
+  .rank-item:nth-child(2) .rank-num { color: #94a3b8; }
+  .rank-item:nth-child(3) .rank-num { color: #cd7c2f; }
+
+  .rank-info { flex: 1; }
+  .rank-name { font-size: 13px; font-weight: 500; }
+  .rank-id { font-size: 11px; color: var(--muted); }
+  .rank-score { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: var(--accent); }
+
+  /* ===== SEARCH VIEW ===== */
+  .search-result {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-top: 20px;
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .detail-item { background: var(--surface2); border-radius: 10px; padding: 14px; }
+  .detail-item .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .detail-item .val { font-size: 15px; font-weight: 500; }
+
+  .avg-bar { height: 6px; background: var(--border); border-radius: 999px; margin-top: 8px; overflow: hidden; }
+  .avg-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.6s ease; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 1024px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .detail-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; }
+    .content { padding: 20px 16px; }
+    .topbar { padding: 14px 16px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .date-group { flex-wrap: wrap; }
+    .phone-wrap { flex-wrap: wrap; }
+    .country-code-select { width: 100%; }
+  }
+
+  /* Confirm dialog */
+  .confirm-body { text-align: center; padding: 8px 0 16px; }
+  .confirm-body p { color: var(--muted); font-size: 14px; margin-top: 8px; }
+
+  .no-results { text-align: center; padding: 40px; color: var(--muted); font-size: 14px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* select option color fix */
+  option { background: #1a2235; color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">StudyTrack</div>
+      <div class="logo-sub">par Babacar D. T. Diop</div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-item active" onclick="showView('dashboard')">
+        <span class="nav-icon">⊞</span> Tableau de bord
+      </div>
+      <div class="nav-item" onclick="showView('students')">
+        <span class="nav-icon">👥</span> Étudiants
+      </div>
+      <div class="nav-item" onclick="showView('search')">
+        <span class="nav-icon">⌕</span> Rechercher
+      </div>
+      <div class="nav-item" onclick="showView('stats')">
+        <span class="nav-icon">◑</span> Statistiques
+      </div>
+    </nav>
+
+    <div class="sidebar-stats">
+      <div class="stat-label">Total inscrits</div>
+      <div class="stat-val" id="sidebar-count">0</div>
+      <div class="stat-sub">étudiants enregistrés</div>
+    </div>
+
+    <div style="padding:16px 20px;border-top:1px solid var(--border);margin-top:auto">
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Développé par</div>
+      <div style="font-family:var(--font-head);font-size:13px;font-weight:700;color:var(--text);line-height:1.3">Babacar Demba<br>Talibé Diop</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px">StudyTrack © 2026</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title" id="topbar-title">Tableau de bord</div>
+        <div class="page-subtitle" id="topbar-sub">Vue d'ensemble du système</div>
+      </div>
+      <button class="btn btn-primary" onclick="openModal()">＋ Ajouter étudiant</button>
+    </div>
+
+    <div class="content">
+
+      <!-- ===== DASHBOARD ===== -->
+      <div class="view active" id="view-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card blue">
+            <div class="ico">👥</div>
+            <div class="val" id="dash-total">0</div>
+            <div class="lbl">Étudiants</div>
+          </div>
+          <div class="stat-card gold">
+            <div class="ico">🏆</div>
+            <div class="val" id="dash-best-score">—</div>
+            <div class="lbl">Meilleure moyenne</div>
+          </div>
+          <div class="stat-card cyan">
+            <div class="ico">◑</div>
+            <div class="val" id="dash-avg">—</div>
+            <div class="lbl">Moyenne générale</div>
+          </div>
+          <div class="stat-card green">
+            <div class="ico">✓</div>
+            <div class="val" id="dash-pass">0</div>
+            <div class="lbl">Admis (≥10)</div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="section-header">
+              <div class="section-title">Derniers ajouts</div>
+            </div>
+            <div id="recent-list" class="rank-list">
+              <div class="empty-state"><div class="ico">📋</div><p>Aucun étudiant pour l'instant</p></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card" style="margin-bottom:16px">
+              <div class="section-header">
+                <div class="section-title">🏆 Meilleur étudiant</div>
+              </div>
+              <div id="best-student-card">
+                <div class="no-results">Aucun étudiant</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="section-header">
+                <div class="section-title">Top 5</div>
+              </div>
+              <div id="top5-list" class="rank-list">
+                <div class="no-results">Aucun étudiant</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== ÉTUDIANTS ===== -->
+      <div class="view" id="view-students">
+        <div class="search-bar">
+          <div class="input-wrap" style="max-width:320px">
+            <span class="ico-left">⌕</span>
+            <input type="text" id="table-search" placeholder="Rechercher par nom, prénom ou ID..." oninput="renderTable()">
+          </div>
+          <select onchange="renderTable()" id="sort-select" style="width:auto; padding:10px 14px">
+            <option value="name">Trier par nom</option>
+            <option value="id">Trier par ID</option>
+            <option value="avg-desc">Moyenne ↓</option>
+            <option value="avg-asc">Moyenne ↑</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Étudiant</th>
+                <th>Date naiss.</th>
+                <th>Lieu</th>
+                <th>Téléphone</th>
+                <th>Moyenne</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="student-table-body">
+              <tr><td colspan="7"><div class="empty-state"><div class="ico">👥</div><p>Aucun étudiant enregistré. Cliquez sur "Ajouter étudiant".</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="table-count" style="font-size:13px;color:var(--muted);margin-top:12px"></div>
+      </div>
+
+      <!-- ===== RECHERCHE ===== -->
+      <div class="view" id="view-search">
+        <div class="card" style="margin-bottom:20px">
+          <div class="section-title" style="margin-bottom:16px">Recherche avancée</div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <div class="input-wrap" style="flex:1;min-width:200px">
+              <span class="ico-left">🔢</span>
+              <input type="text" id="search-id" placeholder="Rechercher par ID (ex: 1001 ou mille un)">
+            </div>
+            <button class="btn btn-primary" onclick="searchById()">Chercher par ID</button>
+            <div class="input-wrap" style="flex:1;min-width:200px">
+              <span class="ico-left">🔤</span>
+              <input type="text" id="search-name" placeholder="Rechercher par nom">
+            </div>
+            <button class="btn btn-ghost" onclick="searchByName()">Chercher par nom</button>
+          </div>
+        </div>
+        <div id="search-results"></div>
+      </div>
+
+      <!-- ===== STATS ===== -->
+      <div class="view" id="view-stats">
+        <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+          <div class="stat-card blue">
+            <div class="ico">👥</div>
+            <div class="val" id="s-total">0</div>
+            <div class="lbl">Total étudiants</div>
+          </div>
+          <div class="stat-card green">
+            <div class="ico">✓</div>
+            <div class="val" id="s-pass">0</div>
+            <div class="lbl">Admis (≥10)</div>
+          </div>
+          <div class="stat-card" style="--c:var(--danger)">
+            <div class="ico">✗</div>
+            <div class="val" id="s-fail" style="color:var(--danger)">0</div>
+            <div class="lbl">Non admis (&lt;10)</div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="section-title" style="margin-bottom:16px">Classement complet</div>
+            <div id="full-ranking" class="rank-list">
+              <div class="no-results">Aucun étudiant</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="section-title" style="margin-bottom:16px">Distribution des moyennes</div>
+            <div id="distribution"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- ===== MODAL AJOUTER/MODIFIER ===== -->
+<div class="overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modal-title">Ajouter un étudiant</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:2px" id="modal-sub">Remplissez tous les champs obligatoires (*)</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <div class="form-grid">
+
+      <!-- ID -->
+      <div class="form-group">
+        <label class="form-label">ID unique <span class="required">*</span></label>
+        <input type="text" id="f-id" placeholder="ex: 1001  ou  mille un" oninput="previewId(this)">
+        <div class="id-preview" id="id-preview"></div>
+      </div>
+
+      <!-- NOM -->
+      <div class="form-group">
+        <label class="form-label">Nom <span class="required">*</span></label>
+        <input type="text" id="f-nom" placeholder="Nom de famille">
+      </div>
+
+      <!-- PRÉNOM -->
+      <div class="form-group">
+        <label class="form-label">Prénom <span class="required">*</span></label>
+        <input type="text" id="f-prenom" placeholder="Prénom">
+      </div>
+
+      <!-- DATE DE NAISSANCE — 3 sélecteurs -->
+      <div class="form-group">
+        <label class="form-label">Date de naissance <span class="required">*</span></label>
+        <div class="date-group">
+          <select id="f-ddn-jour">
+            <option value="">Jour</option>
+          </select>
+          <select id="f-ddn-mois" onchange="updateDays()">
+            <option value="">Mois</option>
+            <option value="1">Janvier</option>
+            <option value="2">Février</option>
+            <option value="3">Mars</option>
+            <option value="4">Avril</option>
+            <option value="5">Mai</option>
+            <option value="6">Juin</option>
+            <option value="7">Juillet</option>
+            <option value="8">Août</option>
+            <option value="9">Septembre</option>
+            <option value="10">Octobre</option>
+            <option value="11">Novembre</option>
+            <option value="12">Décembre</option>
+          </select>
+          <select id="f-ddn-annee" onchange="updateDays()">
+            <option value="">Année</option>
+          </select>
+        </div>
+        <div class="field-hint">Sélectionnez le jour, le mois et l'année</div>
+      </div>
+
+      <!-- LIEU DE NAISSANCE -->
+      <div class="form-group">
+        <label class="form-label">Lieu de naissance</label>
+        <input type="text" id="f-lieu" placeholder="Ville, Pays">
+      </div>
+
+      <!-- TÉLÉPHONE avec indicatif -->
+      <div class="form-group">
+        <label class="form-label">Téléphone</label>
+        <div class="phone-wrap">
+          <select id="f-tel-code" class="country-code-select"></select>
+          <input type="text" id="f-tel-num" class="phone-number-input"
+                 placeholder="Numéro local"
+                 oninput="validatePhone(this)"
+                 maxlength="12">
+        </div>
+        <div class="field-hint" id="tel-hint">Chiffres uniquement · Max 15 chiffres au total</div>
+      </div>
+
+      <!-- MOYENNE -->
+      <div class="form-group form-full">
+        <label class="form-label">Moyenne générale <span class="required">*</span> <span style="color:var(--muted);font-size:10px;text-transform:none;letter-spacing:0">(0 – 20)</span></label>
+        <input type="number" id="f-moy" placeholder="ex: 14.50" min="0" max="20" step="0.01">
+        <div class="field-hint">Valeur comprise entre 0 et 20 · Maximum 2 décimales</div>
+      </div>
+
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+      <button class="btn btn-primary" id="modal-submit-btn" onclick="submitForm()">✓ Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL CONFIRM DELETE ===== -->
+<div class="overlay" id="confirm-overlay" onclick="closeConfirmOutside(event)">
+  <div class="modal" style="max-width:380px;text-align:center">
+    <div class="confirm-body">
+      <div style="font-size:48px;margin-bottom:12px">🗑️</div>
+      <div class="modal-title">Supprimer l'étudiant ?</div>
+      <p id="confirm-text">Cette action est irréversible.</p>
+    </div>
+    <div class="form-actions" style="justify-content:center">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Annuler</button>
+      <button class="btn btn-danger" id="confirm-delete-btn">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ============================================================
+//  PAYS — indicatif + drapeau  (~250 pays)
+// ============================================================
+const COUNTRIES = [
+  // ── Afrique de l'Ouest (prioritaires) ──
+  {n:'Sénégal',        f:'🇸🇳', c:'+221'},
+  {n:'Mali',           f:'🇲🇱', c:'+223'},
+  {n:"Côte d'Ivoire",  f:'🇨🇮', c:'+225'},
+  {n:'Guinée',         f:'🇬🇳', c:'+224'},
+  {n:'Mauritanie',     f:'🇲🇷', c:'+222'},
+  {n:'Gambie',         f:'🇬🇲', c:'+220'},
+  {n:'Guinée-Bissau',  f:'🇬🇼', c:'+245'},
+  {n:'Cap-Vert',       f:'🇨🇻', c:'+238'},
+  {n:'Sierra Leone',   f:'🇸🇱', c:'+232'},
+  {n:'Liberia',        f:'🇱🇷', c:'+231'},
+  {n:'Ghana',          f:'🇬🇭', c:'+233'},
+  {n:'Togo',           f:'🇹🇬', c:'+228'},
+  {n:'Bénin',          f:'🇧🇯', c:'+229'},
+  {n:'Nigeria',        f:'🇳🇬', c:'+234'},
+  {n:'Niger',          f:'🇳🇪', c:'+227'},
+  {n:'Burkina Faso',   f:'🇧🇫', c:'+226'},
+  // ── Afrique Centrale ──
+  {n:'Cameroun',       f:'🇨🇲', c:'+237'},
+  {n:'Gabon',          f:'🇬🇦', c:'+241'},
+  {n:'Congo',          f:'🇨🇬', c:'+242'},
+  {n:'RD Congo',       f:'🇨🇩', c:'+243'},
+  {n:'Centrafrique',   f:'🇨🇫', c:'+236'},
+  {n:'Tchad',          f:'🇹🇩', c:'+235'},
+  {n:'Guinée Équatoriale', f:'🇬🇶', c:'+240'},
+  {n:'São Tomé-et-Príncipe', f:'🇸🇹', c:'+239'},
+  // ── Afrique du Nord ──
+  {n:'Maroc',          f:'🇲🇦', c:'+212'},
+  {n:'Algérie',        f:'🇩🇿', c:'+213'},
+  {n:'Tunisie',        f:'🇹🇳', c:'+216'},
+  {n:'Libye',          f:'🇱🇾', c:'+218'},
+  {n:'Égypte',         f:'🇪🇬', c:'+20'},
+  {n:'Soudan',         f:'🇸🇩', c:'+249'},
+  {n:'Soudan du Sud',  f:'🇸🇸', c:'+211'},
+  // ── Afrique de l'Est ──
+  {n:'Éthiopie',       f:'🇪🇹', c:'+251'},
+  {n:'Kenya',          f:'🇰🇪', c:'+254'},
+  {n:'Tanzanie',       f:'🇹🇿', c:'+255'},
+  {n:'Ouganda',        f:'🇺🇬', c:'+256'},
+  {n:'Rwanda',         f:'🇷🇼', c:'+250'},
+  {n:'Burundi',        f:'🇧🇮', c:'+257'},
+  {n:'Somalie',        f:'🇸🇴', c:'+252'},
+  {n:'Djibouti',       f:'🇩🇯', c:'+253'},
+  {n:'Érythrée',       f:'🇪🇷', c:'+291'},
+  {n:'Comores',        f:'🇰🇲', c:'+269'},
+  {n:'Madagascar',     f:'🇲🇬', c:'+261'},
+  {n:'Maurice',        f:'🇲🇺', c:'+230'},
+  {n:'Seychelles',     f:'🇸🇨', c:'+248'},
+  {n:'Mozambique',     f:'🇲🇿', c:'+258'},
+  {n:'Zambie',         f:'🇿🇲', c:'+260'},
+  {n:'Zimbabwe',       f:'🇿🇼', c:'+263'},
+  {n:'Malawi',         f:'🇲🇼', c:'+265'},
+  {n:'Botswana',       f:'🇧🇼', c:'+267'},
+  {n:'Namibie',        f:'🇳🇦', c:'+264'},
+  {n:'Afrique du Sud', f:'🇿🇦', c:'+27'},
+  {n:'Lesotho',        f:'🇱🇸', c:'+266'},
+  {n:'Eswatini',       f:'🇸🇿', c:'+268'},
+  {n:'Angola',         f:'🇦🇴', c:'+244'},
+  // ── Europe ──
+  {n:'France',         f:'🇫🇷', c:'+33'},
+  {n:'Belgique',       f:'🇧🇪', c:'+32'},
+  {n:'Suisse',         f:'🇨🇭', c:'+41'},
+  {n:'Luxembourg',     f:'🇱🇺', c:'+352'},
+  {n:'Monaco',         f:'🇲🇨', c:'+377'},
+  {n:'Allemagne',      f:'🇩🇪', c:'+49'},
+  {n:'Royaume-Uni',    f:'🇬🇧', c:'+44'},
+  {n:'Irlande',        f:'🇮🇪', c:'+353'},
+  {n:'Pays-Bas',       f:'🇳🇱', c:'+31'},
+  {n:'Espagne',        f:'🇪🇸', c:'+34'},
+  {n:'Portugal',       f:'🇵🇹', c:'+351'},
+  {n:'Italie',         f:'🇮🇹', c:'+39'},
+  {n:'Autriche',       f:'🇦🇹', c:'+43'},
+  {n:'Grèce',          f:'🇬🇷', c:'+30'},
+  {n:'Turquie',        f:'🇹🇷', c:'+90'},
+  {n:'Russie',         f:'🇷🇺', c:'+7'},
+  {n:'Ukraine',        f:'🇺🇦', c:'+380'},
+  {n:'Pologne',        f:'🇵🇱', c:'+48'},
+  {n:'Rép. tchèque',   f:'🇨🇿', c:'+420'},
+  {n:'Slovaquie',      f:'🇸🇰', c:'+421'},
+  {n:'Hongrie',        f:'🇭🇺', c:'+36'},
+  {n:'Roumanie',       f:'🇷🇴', c:'+40'},
+  {n:'Bulgarie',       f:'🇧🇬', c:'+359'},
+  {n:'Croatie',        f:'🇭🇷', c:'+385'},
+  {n:'Serbie',         f:'🇷🇸', c:'+381'},
+  {n:'Slovénie',       f:'🇸🇮', c:'+386'},
+  {n:'Bosnie',         f:'🇧🇦', c:'+387'},
+  {n:'Macédoine du N.', f:'🇲🇰', c:'+389'},
+  {n:'Albanie',        f:'🇦🇱', c:'+355'},
+  {n:'Kosovo',         f:'🇽🇰', c:'+383'},
+  {n:'Monténégro',     f:'🇲🇪', c:'+382'},
+  {n:'Moldavie',       f:'🇲🇩', c:'+373'},
+  {n:'Biélorussie',    f:'🇧🇾', c:'+375'},
+  {n:'Estonie',        f:'🇪🇪', c:'+372'},
+  {n:'Lettonie',       f:'🇱🇻', c:'+371'},
+  {n:'Lituanie',       f:'🇱🇹', c:'+370'},
+  {n:'Finlande',       f:'🇫🇮', c:'+358'},
+  {n:'Suède',          f:'🇸🇪', c:'+46'},
+  {n:'Norvège',        f:'🇳🇴', c:'+47'},
+  {n:'Danemark',       f:'🇩🇰', c:'+45'},
+  {n:'Islande',        f:'🇮🇸', c:'+354'},
+  {n:'Malte',          f:'🇲🇹', c:'+356'},
+  {n:'Chypre',         f:'🇨🇾', c:'+357'},
+  {n:'Saint-Marin',    f:'🇸🇲', c:'+378'},
+  {n:'Andorre',        f:'🇦🇩', c:'+376'},
+  {n:'Liechtenstein',  f:'🇱🇮', c:'+423'},
+  // ── Amériques ──
+  {n:'États-Unis',     f:'🇺🇸', c:'+1'},
+  {n:'Canada',         f:'🇨🇦', c:'+1'},
+  {n:'Mexique',        f:'🇲🇽', c:'+52'},
+  {n:'Guatemala',      f:'🇬🇹', c:'+502'},
+  {n:'Belize',         f:'🇧🇿', c:'+501'},
+  {n:'Honduras',       f:'🇭🇳', c:'+504'},
+  {n:'Salvador',       f:'🇸🇻', c:'+503'},
+  {n:'Nicaragua',      f:'🇳🇮', c:'+505'},
+  {n:'Costa Rica',     f:'🇨🇷', c:'+506'},
+  {n:'Panama',         f:'🇵🇦', c:'+507'},
+  {n:'Cuba',           f:'🇨🇺', c:'+53'},
+  {n:'Haïti',          f:'🇭🇹', c:'+509'},
+  {n:'Rép. dominicaine', f:'🇩🇴', c:'+1'},
+  {n:'Jamaïque',       f:'🇯🇲', c:'+1'},
+  {n:'Trinité-et-Tobago', f:'🇹🇹', c:'+1'},
+  {n:'Barbade',        f:'🇧🇧', c:'+1'},
+  {n:'Colombie',       f:'🇨🇴', c:'+57'},
+  {n:'Venezuela',      f:'🇻🇪', c:'+58'},
+  {n:'Équateur',       f:'🇪🇨', c:'+593'},
+  {n:'Pérou',          f:'🇵🇪', c:'+51'},
+  {n:'Bolivie',        f:'🇧🇴', c:'+591'},
+  {n:'Brésil',         f:'🇧🇷', c:'+55'},
+  {n:'Paraguay',       f:'🇵🇾', c:'+595'},
+  {n:'Uruguay',        f:'🇺🇾', c:'+598'},
+  {n:'Argentine',      f:'🇦🇷', c:'+54'},
+  {n:'Chili',          f:'🇨🇱', c:'+56'},
+  {n:'Guyana',         f:'🇬🇾', c:'+592'},
+  {n:'Suriname',       f:'🇸🇷', c:'+597'},
+  // ── Asie ──
+  {n:'Chine',          f:'🇨🇳', c:'+86'},
+  {n:'Japon',          f:'🇯🇵', c:'+81'},
+  {n:'Corée du Sud',   f:'🇰🇷', c:'+82'},
+  {n:'Corée du Nord',  f:'🇰🇵', c:'+850'},
+  {n:'Inde',           f:'🇮🇳', c:'+91'},
+  {n:'Pakistan',       f:'🇵🇰', c:'+92'},
+  {n:'Bangladesh',     f:'🇧🇩', c:'+880'},
+  {n:'Sri Lanka',      f:'🇱🇰', c:'+94'},
+  {n:'Népal',          f:'🇳🇵', c:'+977'},
+  {n:'Bhoutan',        f:'🇧🇹', c:'+975'},
+  {n:'Myanmar',        f:'🇲🇲', c:'+95'},
+  {n:'Thaïlande',      f:'🇹🇭', c:'+66'},
+  {n:'Vietnam',        f:'🇻🇳', c:'+84'},
+  {n:'Cambodge',       f:'🇰🇭', c:'+855'},
+  {n:'Laos',           f:'🇱🇦', c:'+856'},
+  {n:'Malaisie',       f:'🇲🇾', c:'+60'},
+  {n:'Singapour',      f:'🇸🇬', c:'+65'},
+  {n:'Indonésie',      f:'🇮🇩', c:'+62'},
+  {n:'Philippines',    f:'🇵🇭', c:'+63'},
+  {n:'Brunei',         f:'🇧🇳', c:'+673'},
+  {n:'Mongolie',       f:'🇲🇳', c:'+976'},
+  {n:'Kazakhstan',     f:'🇰🇿', c:'+7'},
+  {n:'Ouzbékistan',    f:'🇺🇿', c:'+998'},
+  {n:'Turkménistan',   f:'🇹🇲', c:'+993'},
+  {n:'Tadjikistan',    f:'🇹🇯', c:'+992'},
+  {n:'Kirghizistan',   f:'🇰🇬', c:'+996'},
+  {n:'Afghanistan',    f:'🇦🇫', c:'+93'},
+  {n:'Iran',           f:'🇮🇷', c:'+98'},
+  {n:'Irak',           f:'🇮🇶', c:'+964'},
+  {n:'Syrie',          f:'🇸🇾', c:'+963'},
+  {n:'Liban',          f:'🇱🇧', c:'+961'},
+  {n:'Jordanie',       f:'🇯🇴', c:'+962'},
+  {n:'Israël',         f:'🇮🇱', c:'+972'},
+  {n:'Palestine',      f:'🇵🇸', c:'+970'},
+  {n:'Arabie Saoudite', f:'🇸🇦', c:'+966'},
+  {n:'Émirats arabes', f:'🇦🇪', c:'+971'},
+  {n:'Koweït',         f:'🇰🇼', c:'+965'},
+  {n:'Qatar',          f:'🇶🇦', c:'+974'},
+  {n:'Bahreïn',        f:'🇧🇭', c:'+973'},
+  {n:'Oman',           f:'🇴🇲', c:'+968'},
+  {n:'Yémen',          f:'🇾🇪', c:'+967'},
+  {n:'Azerbaïdjan',    f:'🇦🇿', c:'+994'},
+  {n:'Arménie',        f:'🇦🇲', c:'+374'},
+  {n:'Géorgie',        f:'🇬🇪', c:'+995'},
+  {n:'Taïwan',         f:'🇹🇼', c:'+886'},
+  {n:'Hong Kong',      f:'🇭🇰', c:'+852'},
+  {n:'Macao',          f:'🇲🇴', c:'+853'},
+  {n:'Maldives',       f:'🇲🇻', c:'+960'},
+  {n:'Timor oriental', f:'🇹🇱', c:'+670'},
+  // ── Océanie ──
+  {n:'Australie',      f:'🇦🇺', c:'+61'},
+  {n:'Nouvelle-Zélande', f:'🇳🇿', c:'+64'},
+  {n:'Papouasie-Nouvelle-Guinée', f:'🇵🇬', c:'+675'},
+  {n:'Fidji',          f:'🇫🇯', c:'+679'},
+  {n:'Îles Salomon',   f:'🇸🇧', c:'+677'},
+  {n:'Vanuatu',        f:'🇻🇺', c:'+678'},
+  {n:'Samoa',          f:'🇼🇸', c:'+685'},
+  {n:'Tonga',          f:'🇹🇴', c:'+676'},
+  {n:'Kiribati',       f:'🇰🇮', c:'+686'},
+  {n:'Nauru',          f:'🇳🇷', c:'+674'},
+  {n:'Tuvalu',         f:'🇹🇻', c:'+688'},
+  {n:'Palaos',         f:'🇵🇼', c:'+680'},
+  {n:'Micronésie',     f:'🇫🇲', c:'+691'},
+  {n:'Îles Marshall',  f:'🇲🇭', c:'+692'},
+];
+
+// Peupler le sélecteur de pays (par défaut : Sénégal)
+function buildCountrySelect() {
+  const sel = document.getElementById('f-tel-code');
+  sel.innerHTML = COUNTRIES.map((c, i) =>
+    `<option value="${i}">${c.f} ${c.c} ${c.n}</option>`
+  ).join('');
+  // Défaut = Sénégal (index 0)
+  sel.value = '0';
+}
+
+// ============================================================
+//  CONVERSION CHIFFRES EN LETTRES (français → entier)
+// ============================================================
+function parseFrenchNumber(input) {
+  const raw = String(input).trim();
+  if (!raw) return NaN;
+
+  // Déjà un nombre ?
+  if (/^\d+$/.test(raw)) return parseInt(raw, 10);
+
+  // Normalisation : minuscules, sans accents, espaces propres
+  const s = raw.toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/-/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  // Dictionnaire de base
+  const W = {
+    'zero':0, 'un':1, 'une':1, 'deux':2, 'trois':3, 'quatre':4, 'cinq':5,
+    'six':6, 'sept':7, 'huit':8, 'neuf':9,
+    'dix':10, 'onze':11, 'douze':12, 'treize':13, 'quatorze':14, 'quinze':15,
+    'seize':16, 'dix sept':17, 'dix huit':18, 'dix neuf':19,
+    'vingt':20, 'trente':30, 'quarante':40, 'cinquante':50, 'soixante':60,
+    'soixante dix':70, 'soixante et onze':71,
+    'quatre vingts':80, 'quatre vingt':80,
+    'quatre vingt dix':90,
+  };
+
+  if (W[s] !== undefined) return W[s];
+
+  function parseChunk(chunk) {
+    chunk = chunk.trim();
+    if (!chunk) return 0;
+    if (/^\d+$/.test(chunk)) return parseInt(chunk);
+    if (W[chunk] !== undefined) return W[chunk];
+
+    // Dizaines + unités  ex: "vingt deux", "trente et un"
+    const tens = ['vingt','trente','quarante','cinquante','soixante'];
+    for (const t of tens) {
+      if (chunk.startsWith(t + ' et ')) {
+        const rest = chunk.slice(t.length + 4);
+        if (W[rest] !== undefined) return W[t] + W[rest];
+      }
+      if (chunk.startsWith(t + ' ')) {
+        const rest = chunk.slice(t.length + 1);
+        if (W[rest] !== undefined) return W[t] + W[rest];
+      }
+    }
+
+    // Soixante-dix + unités  ex: "soixante dix huit"
+    if (chunk.startsWith('soixante dix ')) {
+      const rest = chunk.slice(13);
+      if (W[rest] !== undefined) return 70 + W[rest];
+    }
+
+    // Quatre-vingt + unités  ex: "quatre vingt cinq"
+    if (chunk.startsWith('quatre vingt ') && !chunk.startsWith('quatre vingt dix')) {
+      const rest = chunk.slice(13);
+      if (W[rest] !== undefined) return 80 + W[rest];
+    }
+    if (chunk === 'quatre vingts') return 80;
+
+    // Quatre-vingt-dix + unités  ex: "quatre vingt dix huit"
+    if (chunk.startsWith('quatre vingt dix ')) {
+      const rest = chunk.slice(17);
+      if (W[rest] !== undefined) return 90 + W[rest];
+    }
+
+    return NaN;
+  }
+
+  let total = 0;
+  let rem = s;
+
+  // Milliers
+  const milleRe = /^(.*?)\s*mille\s*(.*?)$/;
+  const milleM = rem.match(milleRe);
+  if (milleM) {
+    const bef = milleM[1].trim();
+    rem = milleM[2].trim();
+    const th = bef ? parseChunk(bef) : 1;
+    if (isNaN(th) || th <= 0) return NaN;
+    total += th * 1000;
+  }
+
+  // Centaines
+  const centRe = /^(.*?)\s*cents?\s*(.*?)$/;
+  const centM = rem.match(centRe);
+  if (centM) {
+    const bef = centM[1].trim();
+    rem = centM[2].trim();
+    const h = bef ? parseChunk(bef) : 1;
+    if (isNaN(h) || h <= 0) return NaN;
+    total += h * 100;
+  }
+
+  // Reste (unités / dizaines)
+  if (rem) {
+    const u = parseChunk(rem);
+    if (isNaN(u)) return NaN;
+    total += u;
+  }
+
+  return total > 0 ? total : NaN;
+}
+
+// Aperçu en temps réel du champ ID
+function previewId(input) {
+  const prev = document.getElementById('id-preview');
+  const val = input.value.trim();
+
+  if (!val) { prev.textContent = ''; prev.className = 'id-preview'; return; }
+
+  // Déjà numérique
+  if (/^\d+$/.test(val)) {
+    const n = parseInt(val);
+    if (n > 0 && n <= 999999) {
+      prev.textContent = `✓ ID : ${n}`;
+      prev.className = 'id-preview success';
+    } else {
+      prev.textContent = 'L\'ID doit être un entier positif (max 999999)';
+      prev.className = 'id-preview error';
+    }
+    return;
+  }
+
+  // En lettres françaises
+  const n = parseFrenchNumber(val);
+  if (!isNaN(n) && n > 0 && n <= 999999) {
+    prev.textContent = `→ Sera enregistré comme ID : ${n}`;
+    prev.className = 'id-preview success';
+  } else {
+    prev.textContent = 'Valeur non reconnue — ex: "mille un" ou "1001"';
+    prev.className = 'id-preview error';
+  }
+}
+
+// ============================================================
+//  DATE — remplissage dynamique des jours selon mois/année
+// ============================================================
+const CURRENT_YEAR = new Date().getFullYear();
+
+function buildYearSelect() {
+  const sel = document.getElementById('f-ddn-annee');
+  sel.innerHTML = '<option value="">Année</option>';
+  for (let y = CURRENT_YEAR - 5; y >= 1940; y--) {
+    sel.innerHTML += `<option value="${y}">${y}</option>`;
+  }
+}
+
+function daysInMonth(month, year) {
+  if (!month) return 31;
+  if (!year) {
+    // Supposer 28 jours pour fév si année inconnue
+    return month == 2 ? 28 : [4,6,9,11].includes(+month) ? 30 : 31;
+  }
+  return new Date(year, month, 0).getDate();
+}
+
+function updateDays() {
+  const mois   = document.getElementById('f-ddn-mois').value;
+  const annee  = document.getElementById('f-ddn-annee').value;
+  const jourSel = document.getElementById('f-ddn-jour');
+  const prevDay = jourSel.value;
+
+  const max = daysInMonth(+mois || 0, +annee || 0);
+  jourSel.innerHTML = '<option value="">Jour</option>';
+  for (let d = 1; d <= max; d++) {
+    jourSel.innerHTML += `<option value="${d}">${d < 10 ? '0'+d : d}</option>`;
+  }
+  // Restaurer le jour sélectionné si encore valide
+  if (+prevDay >= 1 && +prevDay <= max) jourSel.value = prevDay;
+}
+
+// ============================================================
+//  VALIDATION TÉLÉPHONE
+// ============================================================
+function validatePhone(input) {
+  // Autoriser seulement les chiffres et les espaces
+  input.value = input.value.replace(/[^\d\s]/g, '');
+
+  const sel    = document.getElementById('f-tel-code');
+  const code   = COUNTRIES[+sel.value].c.replace('+', '');
+  const local  = input.value.replace(/\s/g, '');
+  const total  = code.length + local.length;
+  const hint   = document.getElementById('tel-hint');
+
+  if (local.length === 0) {
+    hint.style.color = 'var(--muted)';
+    hint.textContent = 'Chiffres uniquement · Max 15 chiffres au total (norme E.164)';
+    input.classList.remove('field-error-border', 'field-ok-border');
+    return;
+  }
+
+  if (total > 15) {
+    hint.style.color = 'var(--danger)';
+    hint.textContent = `⚠ Trop long : ${total} chiffres au total (max 15 avec l'indicatif ${COUNTRIES[+sel.value].c})`;
+    input.classList.add('field-error-border');
+    input.classList.remove('field-ok-border');
+  } else if (local.length < 4) {
+    hint.style.color = 'var(--gold)';
+    hint.textContent = `Numéro en cours de saisie…`;
+    input.classList.remove('field-error-border', 'field-ok-border');
+  } else {
+    hint.style.color = 'var(--success)';
+    hint.textContent = `✓ ${COUNTRIES[+sel.value].f} ${COUNTRIES[+sel.value].c} · ${total} chiffres au total`;
+    input.classList.add('field-ok-border');
+    input.classList.remove('field-error-border');
+  }
+}
+
+// ============================================================
+//  DONNÉES
+// ============================================================
+let students  = JSON.parse(localStorage.getItem('ges_students') || '[]');
+let editingId = null;
+let deleteTarget = null;
+
+function save() {
+  localStorage.setItem('ges_students', JSON.stringify(students));
+}
+
+// ============================================================
+//  NAVIGATION
+// ============================================================
+const views = {
+  dashboard: { title: 'Tableau de bord',       sub: 'Bienvenue sur StudyTrack' },
+  students:  { title: 'Tous les étudiants',     sub: 'Gérer la liste des étudiants' },
+  search:    { title: 'Recherche',              sub: 'Rechercher par ID ou par nom' },
+  stats:     { title: 'Statistiques',           sub: 'Classements et distribution' },
+};
+
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const idx = Object.keys(views).indexOf(id);
+  document.querySelectorAll('.nav-item')[idx]?.classList.add('active');
+  document.getElementById('topbar-title').textContent = views[id].title;
+  document.getElementById('topbar-sub').textContent   = views[id].sub;
+  if (id === 'dashboard') renderDashboard();
+  if (id === 'students')  renderTable();
+  if (id === 'stats')     renderStats();
+}
+
+// ============================================================
+//  MODAL AJOUTER / MODIFIER
+// ============================================================
+function openModal(id = null) {
+  editingId = id;
+  document.getElementById('modal-overlay').classList.add('open');
+  resetFormErrors();
+
+  if (id !== null) {
+    // Mode édition
+    const s = students.find(s => s.id === id);
+    document.getElementById('modal-title').textContent      = 'Modifier l\'étudiant';
+    document.getElementById('modal-sub').textContent        = s.prenom + ' ' + s.nom;
+    document.getElementById('modal-submit-btn').textContent = '✓ Mettre à jour';
+
+    document.getElementById('f-id').value    = s.id;
+    document.getElementById('f-id').disabled = true;
+    document.getElementById('id-preview').textContent  = `ID actuel : ${s.id}`;
+    document.getElementById('id-preview').className   = 'id-preview success';
+
+    document.getElementById('f-nom').value    = s.nom;
+    document.getElementById('f-prenom').value = s.prenom;
+
+    // Repeupler la date
+    if (s.ddn) {
+      const parts = s.ddn.split('/');
+      if (parts.length === 3) {
+        document.getElementById('f-ddn-annee').value = parts[2];
+        document.getElementById('f-ddn-mois').value  = parseInt(parts[1], 10);
+        updateDays();
+        document.getElementById('f-ddn-jour').value  = parseInt(parts[0], 10);
+      }
+    }
+
+    document.getElementById('f-lieu').value = s.lieu || '';
+
+    // Téléphone
+    if (s.telIdx !== undefined) {
+      document.getElementById('f-tel-code').value = s.telIdx;
+    }
+    document.getElementById('f-tel-num').value = s.telLocal || '';
+
+    document.getElementById('f-moy').value = s.moy;
+
+  } else {
+    // Mode ajout
+    document.getElementById('modal-title').textContent      = 'Ajouter un étudiant';
+    document.getElementById('modal-sub').textContent        = 'Remplissez tous les champs obligatoires (*)';
+    document.getElementById('modal-submit-btn').textContent = '✓ Enregistrer';
+
+    document.getElementById('f-id').disabled = false;
+    document.getElementById('f-id').value    = '';
+    document.getElementById('id-preview').textContent = '';
+    document.getElementById('id-preview').className  = 'id-preview';
+
+    document.getElementById('f-nom').value    = '';
+    document.getElementById('f-prenom').value = '';
+    document.getElementById('f-ddn-jour').value  = '';
+    document.getElementById('f-ddn-mois').value  = '';
+    document.getElementById('f-ddn-annee').value = '';
+    updateDays();
+    document.getElementById('f-lieu').value   = '';
+    document.getElementById('f-tel-code').value = '0';
+    document.getElementById('f-tel-num').value  = '';
+    document.getElementById('tel-hint').style.color = 'var(--muted)';
+    document.getElementById('tel-hint').textContent = 'Chiffres uniquement · Max 15 chiffres au total (norme E.164)';
+    document.getElementById('f-moy').value = '';
+  }
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  editingId = null;
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+function resetFormErrors() {
+  document.querySelectorAll('.field-error-border, .field-ok-border').forEach(el => {
+    el.classList.remove('field-error-border', 'field-ok-border');
+  });
+}
+
+function submitForm() {
+  // ── Lecture des valeurs ──
+  const idRaw  = document.getElementById('f-id').value.trim();
+  const nom    = document.getElementById('f-nom').value.trim();
+  const prenom = document.getElementById('f-prenom').value.trim();
+  const jour   = document.getElementById('f-ddn-jour').value;
+  const mois   = document.getElementById('f-ddn-mois').value;
+  const annee  = document.getElementById('f-ddn-annee').value;
+  const lieu   = document.getElementById('f-lieu').value.trim();
+  const telIdx  = parseInt(document.getElementById('f-tel-code').value);
+  const telLocal = document.getElementById('f-tel-num').value.replace(/\s/g, '');
+  const moyRaw  = document.getElementById('f-moy').value;
+  const moy     = parseFloat(moyRaw);
+
+  let hasError = false;
+
+  // ── Validation ID ──
+  let id = null;
+  if (!editingId) {
+    if (!idRaw) {
+      toast('L\'ID est obligatoire.', 'error'); return;
+    }
+    id = parseFrenchNumber(idRaw);
+    if (isNaN(id) || id <= 0 || id > 999999 || !Number.isInteger(id)) {
+      toast('L\'ID doit être un entier positif valide (chiffres ou lettres en français).', 'error');
+      document.getElementById('f-id').classList.add('field-error-border');
+      return;
+    }
+    if (students.find(s => s.id === id)) {
+      toast(`L'ID ${id} existe déjà dans la liste !`, 'error');
+      document.getElementById('f-id').classList.add('field-error-border');
+      return;
+    }
+  } else {
+    id = editingId;
+  }
+
+  // ── Validation Nom ──
+  if (!nom) {
+    toast('Le nom est obligatoire.', 'error');
+    document.getElementById('f-nom').classList.add('field-error-border');
+    return;
+  }
+  if (!/^[a-zA-ZÀ-ÿ\s'\-]+$/.test(nom)) {
+    toast('Le nom ne peut contenir que des lettres, espaces, apostrophes ou tirets.', 'error');
+    document.getElementById('f-nom').classList.add('field-error-border');
+    return;
+  }
+
+  // ── Validation Prénom ──
+  if (!prenom) {
+    toast('Le prénom est obligatoire.', 'error');
+    document.getElementById('f-prenom').classList.add('field-error-border');
+    return;
+  }
+  if (!/^[a-zA-ZÀ-ÿ\s'\-]+$/.test(prenom)) {
+    toast('Le prénom ne peut contenir que des lettres, espaces, apostrophes ou tirets.', 'error');
+    document.getElementById('f-prenom').classList.add('field-error-border');
+    return;
+  }
+
+  // ── Validation Date de naissance ──
+  if (!jour || !mois || !annee) {
+    toast('Veuillez sélectionner une date de naissance complète (jour, mois, année).', 'error');
+    return;
+  }
+  // Vérifier cohérence (ex: 29 fév hors année bissextile)
+  const maxD = daysInMonth(+mois, +annee);
+  if (+jour > maxD) {
+    toast(`Le mois sélectionné n'a que ${maxD} jours en ${annee}.`, 'error'); return;
+  }
+  // Vérifier que la date n'est pas dans le futur
+  const ddnDate = new Date(+annee, +mois - 1, +jour);
+  if (ddnDate > new Date()) {
+    toast('La date de naissance ne peut pas être dans le futur.', 'error'); return;
+  }
+  // Âge minimum 3 ans, maximum 120 ans
+  const ageMs = new Date() - ddnDate;
+  const age   = ageMs / (1000 * 60 * 60 * 24 * 365.25);
+  if (age < 3) {
+    toast('La date de naissance semble incorrecte (âge inférieur à 3 ans).', 'error'); return;
+  }
+  if (age > 120) {
+    toast('La date de naissance semble incorrecte (âge supérieur à 120 ans).', 'error'); return;
+  }
+  const ddn = `${jour.toString().padStart(2,'0')}/${mois.toString().padStart(2,'0')}/${annee}`;
+
+  // ── Validation Téléphone (si renseigné) ──
+  let tel = '';
+  if (telLocal) {
+    if (!/^\d+$/.test(telLocal)) {
+      toast('Le numéro de téléphone ne doit contenir que des chiffres.', 'error');
+      document.getElementById('f-tel-num').classList.add('field-error-border');
+      return;
+    }
+    const codeDigits = COUNTRIES[telIdx].c.replace('+', '');
+    if (codeDigits.length + telLocal.length > 15) {
+      toast(`Numéro trop long ! ${COUNTRIES[telIdx].c} (${codeDigits.length} chiffres) + ${telLocal.length} chiffres locaux = ${codeDigits.length + telLocal.length} > 15.`, 'error');
+      document.getElementById('f-tel-num').classList.add('field-error-border');
+      return;
+    }
+    if (telLocal.length < 4) {
+      toast('Le numéro local semble trop court (minimum 4 chiffres).', 'error');
+      document.getElementById('f-tel-num').classList.add('field-error-border');
+      return;
+    }
+    tel = `${COUNTRIES[telIdx].f} ${COUNTRIES[telIdx].c} ${telLocal}`;
+  }
+
+  // ── Validation Moyenne ──
+  if (moyRaw === '' || moyRaw === null) {
+    toast('La moyenne est obligatoire.', 'error');
+    document.getElementById('f-moy').classList.add('field-error-border');
+    return;
+  }
+  if (isNaN(moy) || moy < 0 || moy > 20) {
+    toast('La moyenne doit être un nombre entre 0 et 20.', 'error');
+    document.getElementById('f-moy').classList.add('field-error-border');
+    return;
+  }
+  // Arrondir à 2 décimales
+  const moyFinal = Math.round(moy * 100) / 100;
+
+  // ── Enregistrement ──
+  if (editingId === null) {
+    students.push({ id, nom, prenom, ddn, lieu, tel, telIdx, telLocal, moy: moyFinal });
+    toast(`${prenom} ${nom} ajouté(e) avec succès !`, 'success');
+  } else {
+    const idx = students.findIndex(s => s.id === editingId);
+    students[idx] = { id: editingId, nom, prenom, ddn, lieu, tel, telIdx, telLocal, moy: moyFinal };
+    toast('Informations mises à jour !', 'success');
+  }
+
+  save();
+  closeModal();
+  updateSidebar();
+  renderDashboard();
+  renderTable();
+  renderStats();
+}
+
+// ============================================================
+//  SUPPRESSION
+// ============================================================
+function openConfirm(id) {
+  deleteTarget = id;
+  const s = students.find(s => s.id === id);
+  document.getElementById('confirm-text').textContent = `Supprimer ${s.prenom} ${s.nom} (ID: ${id}) ? Cette action est irréversible.`;
+  document.getElementById('confirm-overlay').classList.add('open');
+  document.getElementById('confirm-delete-btn').onclick = () => {
+    students = students.filter(s => s.id !== deleteTarget);
+    save();
+    toast('Étudiant supprimé.', 'info');
+    closeConfirm();
+    updateSidebar();
+    renderDashboard();
+    renderTable();
+    renderStats();
+  };
+}
+
+function closeConfirm() { document.getElementById('confirm-overlay').classList.remove('open'); }
+function closeConfirmOutside(e) { if (e.target === document.getElementById('confirm-overlay')) closeConfirm(); }
+
+// ============================================================
+//  HELPERS
+// ============================================================
+function getMoyBadge(moy) {
+  if (moy >= 16) return `<span class="badge badge-green">Très bien</span>`;
+  if (moy >= 14) return `<span class="badge badge-blue">Bien</span>`;
+  if (moy >= 10) return `<span class="badge badge-gold">Passable</span>`;
+  return `<span class="badge badge-red">Insuffisant</span>`;
+}
+
+function getInitials(nom, prenom) {
+  return ((prenom && prenom[0]) || '') + ((nom && nom[0]) || '');
+}
+
+function avatarColor(id) {
+  const colors = [
+    'linear-gradient(135deg,#3b82f6,#06b6d4)',
+    'linear-gradient(135deg,#8b5cf6,#ec4899)',
+    'linear-gradient(135deg,#f59e0b,#ef4444)',
+    'linear-gradient(135deg,#10b981,#3b82f6)',
+    'linear-gradient(135deg,#f97316,#f59e0b)',
+  ];
+  return colors[id % colors.length];
+}
+
+// ============================================================
+//  DASHBOARD
+// ============================================================
+function renderDashboard() {
+  const total = students.length;
+  const avg   = total ? (students.reduce((a,s) => a + s.moy, 0) / total).toFixed(2) : '—';
+  const pass  = students.filter(s => s.moy >= 10).length;
+  const best  = [...students].sort((a,b) => b.moy - a.moy)[0];
+
+  document.getElementById('dash-total').textContent      = total;
+  document.getElementById('dash-avg').textContent        = avg;
+  document.getElementById('dash-pass').textContent       = pass;
+  document.getElementById('dash-best-score').textContent = best ? best.moy.toFixed(2) : '—';
+
+  // Derniers ajouts
+  const recent = [...students].slice(-5).reverse();
+  const rl = document.getElementById('recent-list');
+  rl.innerHTML = !recent.length
+    ? '<div class="empty-state"><div class="ico">📋</div><p>Aucun étudiant pour l\'instant</p></div>'
+    : recent.map(s => `
+        <div class="rank-item">
+          <div class="avatar" style="background:${avatarColor(s.id)}">${getInitials(s.nom,s.prenom)}</div>
+          <div class="rank-info">
+            <div class="rank-name">${s.prenom} ${s.nom}</div>
+            <div class="rank-id">ID: ${s.id}</div>
+          </div>
+          <div class="rank-score">${s.moy.toFixed(2)}</div>
+        </div>`).join('');
+
+  // Meilleur étudiant
+  const bc = document.getElementById('best-student-card');
+  bc.innerHTML = !best
+    ? '<div class="no-results">Aucun étudiant</div>'
+    : `<div class="best-card">
+        <div class="best-avatar" style="background:${avatarColor(best.id)}">${getInitials(best.nom,best.prenom)}</div>
+        <div class="best-name">${best.prenom} ${best.nom}</div>
+        <div class="best-detail">ID: ${best.id} · ${best.ddn}</div>
+        <div class="best-score">${best.moy.toFixed(2)}</div>
+        <div class="best-detail">/ 20</div>
+        ${getMoyBadge(best.moy)}
+      </div>`;
+
+  // Top 5
+  const top5 = [...students].sort((a,b) => b.moy - a.moy).slice(0,5);
+  const t5 = document.getElementById('top5-list');
+  t5.innerHTML = !top5.length
+    ? '<div class="no-results">Aucun étudiant</div>'
+    : top5.map((s,i) => `
+        <div class="rank-item">
+          <div class="rank-num">${i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)}</div>
+          <div class="avatar" style="background:${avatarColor(s.id)};width:28px;height:28px;font-size:11px">${getInitials(s.nom,s.prenom)}</div>
+          <div class="rank-info">
+            <div class="rank-name">${s.prenom} ${s.nom}</div>
+            <div class="rank-id">ID: ${s.id}</div>
+          </div>
+          <div class="rank-score">${s.moy.toFixed(2)}</div>
+        </div>`).join('');
+}
+
+// ============================================================
+//  TABLEAU
+// ============================================================
+function renderTable() {
+  const query = (document.getElementById('table-search')?.value || '').toLowerCase();
+  const sort  = document.getElementById('sort-select')?.value || 'name';
+
+  let list = students.filter(s =>
+    s.nom.toLowerCase().includes(query) ||
+    s.prenom.toLowerCase().includes(query) ||
+    String(s.id).includes(query)
+  );
+
+  if (sort === 'name')     list.sort((a,b) => a.nom.localeCompare(b.nom));
+  else if (sort === 'id')  list.sort((a,b) => a.id - b.id);
+  else if (sort === 'avg-desc') list.sort((a,b) => b.moy - a.moy);
+  else if (sort === 'avg-asc')  list.sort((a,b) => a.moy - b.moy);
+
+  const tbody = document.getElementById('student-table-body');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="ico">🔍</div><p>Aucun résultat trouvé.</p></div></td></tr>';
+    document.getElementById('table-count').textContent = '';
+    return;
+  }
+
+  tbody.innerHTML = list.map(s => `
+    <tr>
+      <td>
+        <div class="student-info">
+          <div class="avatar" style="background:${avatarColor(s.id)}">${getInitials(s.nom,s.prenom)}</div>
+          <div>
+            <div class="student-name">${s.prenom} ${s.nom}</div>
+            <div class="student-id">ID: ${s.id}</div>
+          </div>
+        </div>
+      </td>
+      <td>${s.ddn}</td>
+      <td>${s.lieu || '—'}</td>
+      <td style="white-space:nowrap">${s.tel || '—'}</td>
+      <td>
+        <div>${s.moy.toFixed(2)}/20</div>
+        <div class="avg-bar"><div class="avg-fill" style="width:${(s.moy/20)*100}%"></div></div>
+      </td>
+      <td>${getMoyBadge(s.moy)}</td>
+      <td>
+        <div class="actions">
+          <button class="btn btn-ghost btn-sm" onclick="openModal(${s.id})">✎</button>
+          <button class="btn btn-danger btn-sm" onclick="openConfirm(${s.id})">🗑</button>
+        </div>
+      </td>
+    </tr>`).join('');
+
+  document.getElementById('table-count').textContent = `${list.length} étudiant(s) affiché(s)`;
+}
+
+// ============================================================
+//  RECHERCHE
+// ============================================================
+function searchById() {
+  const val = document.getElementById('search-id').value.trim();
+  const res = document.getElementById('search-results');
+  if (!val) { res.innerHTML = ''; return; }
+
+  // Accepte chiffres ET lettres françaises
+  let searchId;
+  if (/^\d+$/.test(val)) {
+    searchId = parseInt(val);
+  } else {
+    searchId = parseFrenchNumber(val);
+  }
+
+  if (isNaN(searchId)) {
+    res.innerHTML = `<div class="search-result no-results">ID non reconnu : "<strong>${val}</strong>".<br><small style="color:var(--muted)">Exemple : "1001" ou "mille un"</small></div>`;
+    return;
+  }
+
+  const s = students.find(s => s.id === searchId);
+  if (!s) {
+    res.innerHTML = `<div class="search-result no-results">Aucun étudiant avec l'ID <strong>${searchId}</strong>.</div>`;
+    return;
+  }
+  res.innerHTML = renderStudentDetail(s);
+}
+
+function searchByName() {
+  const val = document.getElementById('search-name').value.trim().toLowerCase();
+  const res = document.getElementById('search-results');
+  if (!val) { res.innerHTML = ''; return; }
+  const found = students.filter(s =>
+    s.nom.toLowerCase().includes(val) || s.prenom.toLowerCase().includes(val)
+  );
+  if (!found.length) {
+    res.innerHTML = `<div class="search-result no-results">Aucun étudiant avec le nom "<strong>${val}</strong>".</div>`;
+    return;
+  }
+  res.innerHTML = found.map(renderStudentDetail).join('');
+}
+
+function renderStudentDetail(s) {
+  return `
+    <div class="search-result" style="margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+        <div class="avatar" style="width:52px;height:52px;font-size:18px;background:${avatarColor(s.id)}">${getInitials(s.nom,s.prenom)}</div>
+        <div>
+          <div style="font-family:var(--font-head);font-size:20px;font-weight:700">${s.prenom} ${s.nom}</div>
+          <div style="font-size:13px;color:var(--muted)">ID: ${s.id} &nbsp;·&nbsp; ${getMoyBadge(s.moy)}</div>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="btn btn-ghost btn-sm" onclick="openModal(${s.id})">✎ Modifier</button>
+          <button class="btn btn-danger btn-sm" onclick="openConfirm(${s.id})">🗑</button>
+        </div>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-item"><div class="lbl">Date de naissance</div><div class="val">${s.ddn}</div></div>
+        <div class="detail-item"><div class="lbl">Lieu de naissance</div><div class="val">${s.lieu||'—'}</div></div>
+        <div class="detail-item"><div class="lbl">Téléphone</div><div class="val" style="font-size:13px">${s.tel||'—'}</div></div>
+        <div class="detail-item" style="grid-column:1/-1">
+          <div class="lbl">Moyenne générale</div>
+          <div class="val" style="font-size:22px;font-family:var(--font-head);color:var(--accent)">${s.moy.toFixed(2)} / 20</div>
+          <div class="avg-bar" style="margin-top:8px"><div class="avg-fill" style="width:${(s.moy/20)*100}%"></div></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ============================================================
+//  STATISTIQUES
+// ============================================================
+function renderStats() {
+  const total = students.length;
+  const pass  = students.filter(s => s.moy >= 10).length;
+  const fail  = total - pass;
+  document.getElementById('s-total').textContent = total;
+  document.getElementById('s-pass').textContent  = pass;
+  document.getElementById('s-fail').textContent  = fail;
+
+  // Classement complet
+  const sorted = [...students].sort((a,b) => b.moy - a.moy);
+  const fr = document.getElementById('full-ranking');
+  fr.innerHTML = !sorted.length
+    ? '<div class="no-results">Aucun étudiant</div>'
+    : sorted.map((s,i) => `
+        <div class="rank-item">
+          <div class="rank-num">${i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)}</div>
+          <div class="avatar" style="background:${avatarColor(s.id)};width:28px;height:28px;font-size:11px">${getInitials(s.nom,s.prenom)}</div>
+          <div class="rank-info">
+            <div class="rank-name">${s.prenom} ${s.nom}</div>
+            <div class="rank-id">ID: ${s.id}</div>
+          </div>
+          <div class="rank-score">${s.moy.toFixed(2)}</div>
+        </div>`).join('');
+
+  // Distribution
+  const dist   = document.getElementById('distribution');
+  const ranges = [
+    { label:'0–4',   min:0,  max:4  },
+    { label:'5–9',   min:5,  max:9  },
+    { label:'10–13', min:10, max:13 },
+    { label:'14–15', min:14, max:15 },
+    { label:'16–20', min:16, max:20 },
+  ];
+  const maxCount = Math.max(...ranges.map(r =>
+    students.filter(s => s.moy >= r.min && s.moy <= r.max).length
+  ), 1);
+
+  dist.innerHTML = ranges.map(r => {
+    const count = students.filter(s => s.moy >= r.min && s.moy <= r.max).length;
+    const pct   = Math.round((count / maxCount) * 100);
+    const color = r.min>=16?'var(--success)':r.min>=14?'var(--accent)':r.min>=10?'var(--gold)':'var(--danger)';
+    return `
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <div style="width:52px;font-size:12px;color:var(--muted);text-align:right;flex-shrink:0">${r.label}</div>
+        <div style="flex:1;background:var(--border);border-radius:4px;height:22px;overflow:hidden">
+          <div style="width:${pct}%;height:100%;background:${color};border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:11px;font-weight:600;color:white;transition:width 0.6s;min-width:${count?'32px':'0'}">${count||''}</div>
+        </div>
+        <div style="width:24px;font-size:12px;color:var(--muted)">${count}</div>
+      </div>`;
+  }).join('');
+}
+
+// ============================================================
+//  SIDEBAR
+// ============================================================
+function updateSidebar() {
+  document.getElementById('sidebar-count').textContent = students.length;
+}
+
+// ============================================================
+//  TOAST
+// ============================================================
+function toast(msg, type = 'info') {
+  const tc = document.getElementById('toast-container');
+  const t  = document.createElement('div');
+  t.className = `toast ${type}`;
+  const icons = { success: '✓', error: '✗', info: 'ℹ' };
+  t.innerHTML = `<span>${icons[type]||'ℹ'}</span> ${msg}`;
+  tc.appendChild(t);
+  setTimeout(() => {
+    t.style.opacity   = '0';
+    t.style.transform = 'translateX(20px)';
+    t.style.transition = '0.3s';
+    setTimeout(() => t.remove(), 300);
+  }, 4000);
+}
+
+// ============================================================
+//  INITIALISATION
+// ============================================================
+buildCountrySelect();
+buildYearSelect();
+updateDays();
+updateSidebar();
+renderDashboard();
+</script>
+</body>
+</html>
